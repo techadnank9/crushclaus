@@ -52,7 +52,7 @@ function menuText(store, s) {
       c.status === "taking_calls"
         ? " (taking calls)"
         : store.wishCount(c.id)
-          ? ` (${store.wishCount(c.id)} wishes)`
+          ? ` (${store.wishCount(c.id)} ${store.wishCount(c.id) === 1 ? "wish" : "wishes"})`
           : "";
     return `${i + 1} ${c.name}${tag}`;
   });
