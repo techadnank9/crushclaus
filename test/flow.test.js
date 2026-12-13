@@ -15,7 +15,11 @@ test("pickNumber reads digits and words, rejects out of range", () => {
 
 test("fan picks by number and lands on the ask list", async () => {
   const store = createStore(null);
-  const menu = await say(store, "a", "hi");
+  const cats = await say(store, "a", "hi");
+  assert.match(cats, /What are you into\?/);
+  assert.match(cats, /1 Actors/);
+  assert.doesNotMatch(cats, /MrBeast/);
+  const menu = await say(store, "a", "6"); // Most wished
   assert.match(menu, /1 MrBeast/);
   assert.match(await say(store, "a", "1"), /What's it for\?/);
   const done = await say(store, "a", "2");
@@ -41,6 +45,7 @@ test("unknown name is confirmed before it is added", async () => {
 test("gibberish repeats the question instead of guessing", async () => {
   const store = createStore(null);
   await say(store, "a", "hi");
+  await say(store, "a", "6");
   await say(store, "a", "1");
   assert.match(await say(store, "a", "qwrtp zzz"), /Reply with a number/);
   assert.equal(store.data.wishes.length, 0);
@@ -48,13 +53,13 @@ test("gibberish repeats the question instead of guessing", async () => {
 
 test("same fan wishing twice is not counted twice", async () => {
   const store = createStore(null);
-  for (const t of ["hi", "1", "1", "1", "1", "1"]) await say(store, "a", t);
+  for (const t of ["hi", "6", "1", "1", "1", "6", "1", "1"]) await say(store, "a", t);
   assert.equal(store.wishCount("mrbeast"), 1);
 });
 
 test("when someone joins, wishers are told and can book a slot", async () => {
   const store = createStore(null);
-  for (const t of ["hi", "1", "1"]) await say(store, "a", t);
+  for (const t of ["hi", "6", "1", "1"]) await say(store, "a", t);
   const notices = celebJoined(store, "mrbeast", ["Today 5:00 PM", "Sun 11:00 AM"]);
   assert.equal(notices.length, 1);
   assert.match(notices[0].text, /said yes/);
@@ -66,6 +71,17 @@ test("when someone joins, wishers are told and can book a slot", async () => {
 test("a person who has not joined is never offered slots", async () => {
   const store = createStore(null);
   await say(store, "a", "hi");
+  await say(store, "a", "6");
   const r = await say(store, "a", "1");
   assert.doesNotMatch(r, /Pick a slot/);
+});
+
+test("text flow starts with categories, then shows only people in that one", async () => {
+  const store = createStore(null);
+  await say(store, "a", "hi");
+  const people = await say(store, "a", "musicians");
+  assert.match(people, /Musicians\. Who do you wish for\?/);
+  assert.match(people, /Taylor Swift/);
+  assert.doesNotMatch(people, /MrBeast|Steph Curry/);
+  assert.match(await say(store, "a", "0"), /What are you into\?/);
 });

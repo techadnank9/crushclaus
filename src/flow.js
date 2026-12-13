@@ -3,7 +3,8 @@
 // chat; plain chat is mapped onto one of the options on screen.
 import { norm } from "./store.js";
 
-const PAGE = 3;
+const PAGE = 5;
+const MOST = "Most wished";
 export const PURPOSES = ["Just a fan", "Want advice", "Gift for someone"];
 
 const WORD_NUMBERS = {
@@ -30,8 +31,20 @@ export function pickNumber(text, max) {
   return n !== null && n >= 1 && n <= max ? n : null;
 }
 
+// First step, same as the web app: pick a category, then a person in it.
+function showCats(store, s, lead) {
+  s.state = "CATS";
+  s.page = 0;
+  s.group = null;
+  const groups = [...new Set(store.menu().map((c) => c.group || "Fan picks"))].sort();
+  s.cats = [...groups, MOST];
+  const lines = s.cats.map((g, i) => `${i + 1} ${g}`);
+  lines.push(`${s.cats.length + 1} Someone else`);
+  return `${lead}\n${lines.join("\n")}`;
+}
+
 function menuText(store, s) {
-  const all = store.menu();
+  const all = store.menu().filter((c) => !s.group || s.group === MOST || (c.group || "Fan picks") === s.group);
   const page = all.slice(s.page * PAGE, s.page * PAGE + PAGE);
   s.options = page.map((c) => c.id);
   const lines = page.map((c, i) => {
@@ -48,6 +61,7 @@ function menuText(store, s) {
   s.otherAt = page.length + (hasMore ? 2 : 1);
   if (hasMore) lines.push(`${s.moreAt} More names`);
   lines.push(`${s.otherAt} Someone else`);
+  lines.push(`0 Back to categories`);
   return lines.join("\n");
 }
 
@@ -89,15 +103,42 @@ async function step(store, phone, s, text, mapChat) {
   const t = norm(text);
 
   if (s.state === "NEW" || ["hi", "hello", "hey", "start", "menu", "santa"].includes(t)) {
-    s.page = 0;
-    return showMenu(
+    return showCats(
       store,
       s,
-      "Ho ho ho. Santa here. Tell me who you wish to meet and I'll ask them for 3 minutes with you.\nWho do you wish for?",
+      "Ho ho ho. Santa here. Tell me who you wish to meet and I'll ask them for 3 minutes with you.\nWhat are you into?",
     );
   }
 
+  if (s.state === "CATS") {
+    const total = s.cats.length + 1;
+    let n = pickNumber(text, total);
+    if (n === null) {
+      // A name typed straight away skips the category step.
+      const named = store.findCelebByName(text);
+      if (named) return chosen(store, s, named);
+      const i = s.cats.findIndex((g) => t.includes(g.toLowerCase()) || g.toLowerCase().startsWith(t));
+      if (i >= 0 && t.length >= 3) n = i + 1;
+      else if (/\b(someone else|other|else)\b/.test(t)) n = total;
+    }
+    if (n === null && mapChat) {
+      const i = await mapChat(text, [...s.cats, "Someone else"]);
+      if (i !== null) n = i + 1;
+    }
+    if (n === null) {
+      if (t.length >= 3 && t.split(" ").length <= 4) return confirmName(s, text);
+      return showCats(store, s, "Didn't catch that. Reply with a number.\nWhat are you into?");
+    }
+    if (n === total) {
+      s.state = "ASK_NAME";
+      return "Who? Type their name.";
+    }
+    s.group = s.cats[n - 1];
+    return showMenu(store, s, s.group === MOST ? "Most wished right now:" : `${s.group}. Who do you wish for?`);
+  }
+
   if (s.state === "MENU") {
+    if (/^0\b/.test(t) || /\b(back|categories)\b/.test(t)) return showCats(store, s, "What are you into?");
     let n = pickNumber(text, s.otherAt);
     const named = n === null ? store.findCelebByName(text) : null;
     if (named) return chosen(store, s, named);
@@ -139,8 +180,7 @@ async function step(store, phone, s, text, mapChat) {
     const n = pickNumber(text, 2) ?? (/\b(yes|yep|yeah|correct|right)\b/.test(t) ? 1 : /\b(no|nope|list)\b/.test(t) ? 2 : null);
     if (n === 1) return chosen(store, s, store.addCeleb(s.pendingName));
     if (n === 2) {
-      s.page = 0;
-      return showMenu(store, s, "Who do you wish for?");
+      return showCats(store, s, "What are you into?");
     }
     return `Wish for "${s.pendingName}"?\n1 Yes\n2 Show the list`;
   }
@@ -183,8 +223,7 @@ async function step(store, phone, s, text, mapChat) {
       else if (/\b(done|bye|thanks|thank you|no)\b/.test(t)) n = 3;
     }
     if (n === 1) {
-      s.page = 0;
-      return showMenu(store, s, "Who else do you wish for?");
+      return showCats(store, s, "Who else? What are you into?");
     }
     if (n === 2) {
       const mine = store.wishesOf(phone);
@@ -204,8 +243,7 @@ async function step(store, phone, s, text, mapChat) {
   }
 
   // IDLE or anything unexpected: start over at the menu.
-  s.page = 0;
-  return showMenu(store, s, "Santa here. Who do you wish for?");
+  return showCats(store, s, "Santa here. What are you into?");
 }
 
 function confirmName(s, text) {
