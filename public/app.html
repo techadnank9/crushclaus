@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crush Claus: 3 minutes with your celebrity crush</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root {
+    --night:#0d1b2a; --red:#c1121f; --red-deep:#7d0a14; --gold:#f2c14e; --gold-deep:#b8860b;
+    --pine:#1f6f4a; --pine-soft:#e3f2ea; --cream:#fdf6e9; --paper:#fffaf0; --ink:#2a1a12; --mute:#7a6a5c; --line:#eadcc4;
+    --display:"Fraunces", Georgia, "Times New Roman", serif; --body:"Inter", -apple-system, system-ui, sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html { background:var(--night); }
+  body { margin:0; font:16px/1.5 var(--body); color:var(--ink); min-height:100vh;
+         background:radial-gradient(120% 60% at 50% 0%, #1d3a5c 0%, var(--night) 60%) fixed; }
+  #snow { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; }
+  .wrap { position:relative; z-index:1; max-width:560px; margin:0 auto; padding:16px 16px 64px; }
+
+  .brand { display:flex; align-items:center; gap:8px; color:var(--cream); font-family:var(--display); font-weight:800; font-size:20px; }
+  .brand span { flex:1; }
+  .brand a { font:600 13px var(--body); color:var(--night); background:var(--gold); text-decoration:none; padding:8px 12px; border-radius:16px; }
+  .brand a:hover { background:#ffd66b; }
+
+  .hero { text-align:center; color:var(--cream); padding-top:8px; }
+  .stage { position:relative; height:260px; margin:0 auto; }
+  .stage::after { content:""; position:absolute; left:50%; bottom:12px; width:200px; height:24px; transform:translateX(-50%);
+                  background:radial-gradient(closest-side, rgba(242,193,78,.45), transparent); filter:blur(4px); }
+  /* Santa floats, sways, and does a happy hop when a wish lands. */
+  .stage { animation:float 3.2s ease-in-out infinite; transform-origin:50% 90%; }
+  @keyframes float { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-12px) rotate(2deg); } }
+  .stage.cheer { animation:cheer .9s cubic-bezier(.3,1.5,.5,1) 2; }
+  @keyframes cheer { 0%,100% { transform:translateY(0) scale(1); } 30% { transform:translateY(-36px) scale(1.08) rotate(-6deg); } 60% { transform:translateY(0) scale(.96) rotate(5deg); } }
+  model-viewer { width:100%; height:100%; background:transparent; --poster-color:transparent; }
+  .fallback { font-size:120px; line-height:260px; }
+  h1 { font-family:var(--display); font-weight:800; font-size:40px; line-height:1.04; letter-spacing:-0.02em; margin:0 0 8px; }
+  h1 em { font-style:normal; color:var(--gold); }
+  .sub { margin:0 auto 24px; max-width:420px; color:#c9d6e4; }
+
+  /* The list itself: a parchment sheet with a red ribbon header. */
+  .sheet { background:var(--paper); border-radius:24px; padding:0 16px 24px; box-shadow:0 24px 48px rgba(0,0,0,.35), inset 0 0 0 1px var(--line); overflow:hidden; }
+  .ribbon { margin:0 -16px 16px; padding:12px 16px; background:linear-gradient(180deg, var(--red), var(--red-deep)); color:var(--cream);
+            display:flex; align-items:center; gap:12px; border-bottom:4px solid var(--gold); }
+  .ribbon h2 { font-family:var(--display); font-weight:800; font-size:20px; margin:0; flex:1; }
+  .orns { display:flex; gap:8px; }
+  .orns i { width:12px; height:12px; border-radius:50%; background:rgba(255,255,255,.25); box-shadow:inset 0 0 0 2px rgba(255,255,255,.35); }
+  .orns i.on { background:var(--gold); box-shadow:0 0 12px rgba(242,193,78,.9); }
+
+  button { font:inherit; cursor:pointer; color:inherit; }
+  .cats { display:flex; gap:8px; overflow-x:auto; padding-bottom:12px; margin-bottom:4px; scrollbar-width:none; }
+  .cats::-webkit-scrollbar { display:none; }
+  .cats button { border:1px solid var(--line); background:#fff; border-radius:16px; padding:8px 16px; white-space:nowrap; font-size:14px; font-weight:600; color:var(--mute); }
+  .cats button.on { background:var(--pine); color:#fff; border-color:var(--pine); }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  /* Gift tags: punched hole + gold ring. */
+  .tag { position:relative; background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 16px 16px 32px; text-align:left; min-height:88px;
+         display:flex; flex-direction:column; gap:4px; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+  .tag::before { content:""; position:absolute; left:12px; top:50%; width:8px; height:8px; margin-top:-4px; border-radius:50%; background:var(--paper); box-shadow:inset 0 0 0 2px var(--gold-deep); }
+  .tag:hover { transform:translateY(-2px) rotate(-.6deg); border-color:var(--red); box-shadow:0 8px 16px rgba(125,10,20,.15); }
+  .tag:active { transform:scale(.97); }
+  .tag b { font-family:var(--display); font-weight:600; font-size:17px; line-height:1.2; }
+  .tag small { color:var(--mute); font-size:13px; }
+  .tag small.hot { color:var(--red); font-weight:600; }
+  .tag small.yes { color:var(--pine); font-weight:600; }
+  .tag.wide { grid-column:1 / -1; min-height:0; flex-direction:row; align-items:center; }
+  .tag.wide b { flex:1; }
+  .tag.wide .ico { font-size:24px; color:var(--red); font-weight:600; line-height:1; }
+  .link { background:none; border:0; color:var(--mute); padding:8px 0; margin-top:12px; font-size:14px; }
+  .link:hover { color:var(--red); }
+
+  .hint { margin:0 0 16px; color:var(--mute); font-size:14px; }
+  .bubbles { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; padding:8px 0; }
+  .bubble { width:136px; height:136px; border-radius:50%; border:0; color:#fff; font-family:var(--display); font-weight:800; font-size:20px;
+            display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; position:relative;
+            box-shadow:inset 0 -12px 24px rgba(0,0,0,.2), inset 0 8px 16px rgba(255,255,255,.25), 0 8px 16px rgba(0,0,0,.15); transition:transform .15s ease; }
+  .bubble span { font-size:32px; }
+  .bubble:hover { transform:scale(1.04); }
+  .bubble.on { outline:4px solid var(--gold); outline-offset:4px; }
+  .bubble.on::after, .face.on .av::after { content:"✓"; position:absolute; right:4px; top:4px; width:28px; height:28px; border-radius:50%; background:var(--pine); color:#fff;
+            font:700 16px/28px var(--body); text-align:center; box-shadow:0 0 0 3px var(--paper); }
+  .faces { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px 8px; }
+  .face { background:none; border:0; padding:0; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+  .face.new { animation:pop .25s ease both; }
+  @keyframes pop { from { transform:scale(.6); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .av { position:relative; width:96px; height:96px; border-radius:50%; display:grid; place-items:center; color:#fff; font-family:var(--display); font-weight:800; font-size:32px;
+        box-shadow:inset 0 -8px 16px rgba(0,0,0,.2), inset 0 8px 16px rgba(255,255,255,.2); transition:transform .15s ease; }
+  .av img { position:absolute; inset:0; width:100%; height:100%; border-radius:50%; object-fit:cover; }
+  .face:hover .av { transform:scale(1.05); }
+  .face.on .av { outline:4px solid var(--gold); outline-offset:3px; }
+  .face b { font-size:14px; font-weight:600; line-height:1.2; }
+  .face small { font-size:12px; color:var(--mute); margin-top:-4px; }
+  .face small.hot { color:var(--red); font-weight:600; }
+  .face small.yes { color:var(--pine); font-weight:600; }
+  .bar { display:flex; align-items:center; gap:12px; margin-top:24px; min-height:48px; }
+  .bar .grow { flex:1; }
+  .bar .link { margin:0; }
+  .primary:disabled { opacity:.4; cursor:default; box-shadow:none; }
+  .trail { list-style:none; margin:0 0 24px; padding:0; text-align:left; }
+  .trail li { display:flex; gap:12px; align-items:flex-start; padding:8px 0; color:var(--mute); font-size:15px; }
+  .trail li::before { content:""; flex:none; width:20px; height:20px; margin-top:2px; border-radius:50%; box-shadow:inset 0 0 0 2px var(--line); }
+  .trail li.done { color:var(--ink); font-weight:500; }
+  .trail li.done::before { content:"✓"; background:var(--pine); color:#fff; font:700 12px/20px var(--body); text-align:center; box-shadow:none; }
+  .trail li.now::before { box-shadow:inset 0 0 0 2px var(--red); animation:pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow:inset 0 0 0 2px var(--red), 0 0 0 6px rgba(193,18,31,.15); } }
+  .orns i.on { background:var(--gold); box-shadow:0 0 12px rgba(242,193,78,.9); }
+
+  .granted { text-align:center; padding:8px 8px 0; }
+  .seal { width:96px; height:96px; margin:0 auto 16px; border-radius:50%; display:grid; place-items:center; font:800 44px var(--display); color:var(--gold);
+          background:radial-gradient(circle at 35% 30%, #e3303d, var(--red-deep)); box-shadow:0 8px 16px rgba(125,10,20,.4), inset 0 0 0 4px rgba(255,255,255,.15);
+          animation:stamp .5s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes stamp { from { transform:scale(2.2) rotate(-20deg); opacity:0; } to { transform:scale(1) rotate(-8deg); opacity:1; } }
+  .granted .big { font-family:var(--display); font-weight:800; font-size:26px; line-height:1.15; margin:0 0 8px; }
+  .granted p { color:var(--mute); margin:0 0 16px; }
+  .primary { background:linear-gradient(180deg, var(--red), var(--red-deep)); color:var(--cream); border:0; border-radius:16px; padding:12px 24px; font-weight:600;
+             box-shadow:0 4px 0 #4f060d; transition:transform .1s, box-shadow .1s; }
+  .primary:hover { filter:brightness(1.08); }
+  .primary:active { transform:translateY(4px); box-shadow:none; }
+
+  .mine { margin-top:24px; }
+  .mine h3 { font-family:var(--display); font-weight:800; font-size:20px; color:var(--cream); margin:0 0 12px; }
+  .wish { background:var(--paper); border-radius:16px; padding:16px; margin-bottom:12px; box-shadow:inset 0 0 0 1px var(--line), 0 8px 16px rgba(0,0,0,.2); border-left:8px solid var(--red); }
+  .wish.yes { border-left-color:var(--pine); }
+  .wish .top { display:flex; align-items:baseline; gap:8px; }
+  .wish .top b { flex:1; font-family:var(--display); font-weight:600; font-size:18px; }
+  .pill { font-size:12px; font-weight:600; padding:4px 8px; border-radius:8px; white-space:nowrap; }
+  .pill.wait { background:#fbe6e8; color:var(--red-deep); }
+  .pill.yes { background:var(--pine-soft); color:var(--pine); }
+  .wish small { color:var(--mute); display:block; margin-top:4px; }
+  .elves { list-style:none; margin:12px 0 0; padding:12px 0 0; border-top:1px dashed var(--line); font-size:13px; color:var(--mute); }
+  .elves li { padding:2px 0 2px 24px; position:relative; }
+  .elves li::before { content:""; position:absolute; left:6px; top:9px; width:8px; height:8px; border-radius:50%; background:var(--gold-deep); }
+  .elves b { color:var(--ink); font-weight:600; }
+  .slots { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .slots button { border:2px solid var(--pine); color:var(--pine); background:#fff; border-radius:16px; padding:8px 16px; font-weight:600; font-size:14px; }
+  .slots button:hover { background:var(--pine); color:#fff; }
+  .booked { margin-top:12px; padding:12px; border-radius:12px; background:var(--pine-soft); color:var(--pine); font-weight:600; font-size:14px; }
+  .note { color:#9fb2c6; font-size:13px; margin-top:32px; text-align:center; }
+  [hidden] { display:none !important; }
+  @media (prefers-reduced-motion: reduce) { .stage, .seal, .face.new, .trail li.now::before { animation:none; } .tag, .primary { transition:none; } #snow { display:none; } }
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="wrap">
+  <div class="brand"><span>Crush Claus</span><a id="sms" hidden>Text Santa instead</a></div>
+
+  <div class="hero">
+    <div class="stage" id="stage"><div class="fallback" id="fallback"></div></div>
+    <h1>3 minutes with <em>your celebrity crush.</em></h1>
+    <p class="sub">Tap who you're crushing on. Santa asks them. If they say yes, you get a video call.</p>
+  </div>
+
+  <div class="sheet">
+    <div class="ribbon">
+      <h2 id="title"></h2>
+      <div class="orns" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <section id="step-1">
+      <p class="hint">Tap everything you're into.</p>
+      <div class="bubbles" id="groups"></div>
+    </section>
+
+    <section id="step-2" hidden>
+      <p class="hint">Tap up to 3. More like them appear as you pick.</p>
+      <div class="faces" id="faces"></div>
+    </section>
+
+    <section id="step-3" hidden>
+      <div class="grid" id="purposes"></div>
+    </section>
+
+    <section id="step-4" hidden>
+      <div class="grid" id="whens"></div>
+    </section>
+
+    <section id="step-5" hidden>
+      <div class="granted">
+        <div class="seal" id="seal">✓</div>
+        <p class="big" id="doneBig"></p>
+        <ol class="trail" id="trail"></ol>
+        <button class="primary" id="again">Make another wish</button>
+      </div>
+    </section>
+
+    <div class="bar" id="bar">
+      <button class="link" id="back" hidden>← Back</button>
+      <span class="grow"></span>
+      <button class="primary" id="next" hidden>Next</button>
+    </div>
+  </div>
+
+  <section class="mine" id="mine" hidden>
+    <h3>Your wishes</h3>
+    <div id="wishes"></div>
+  </section>
+
+</div>
+
+<p style="text-align:center;margin:0 0 32px;position:relative;z-index:1"><a href="/sponsors" style="color:#9fb2c6;font-size:13px">How it's built</a></p>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const FAN = localStorage.fanId || (localStorage.fanId = "web-" + [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, "0")).join(""));
+const post = (path, body) => fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ fan: FAN, ...body }) }).then((r) => r.json());
+const ICONS = {};
+let purposes = [], mineSig = "";
+
+// 3D Santa: shown only if the model file exists; the emoji stays otherwise.
+fetch("/santa.glb", { method: "HEAD" }).then((r) => {
+  if (!r.ok) return;
+  const mv = document.createElement("model-viewer");
+  mv.setAttribute("src", "/santa.glb");
+  mv.setAttribute("alt", "A 3D Santa Claus waving");
+  mv.setAttribute("loading", "eager");
+  mv.setAttribute("auto-rotate", ""); mv.setAttribute("rotation-per-second", "24deg");
+  mv.setAttribute("camera-controls", ""); mv.setAttribute("disable-zoom", ""); mv.setAttribute("interaction-prompt", "none");
+  mv.setAttribute("shadow-intensity", "0"); mv.setAttribute("exposure", "1.1"); mv.setAttribute("camera-orbit", "20deg 80deg auto");
+  mv.addEventListener("load", () => $("fallback").remove());
+  mv.style.position = "absolute"; mv.style.inset = "0";
+  $("stage").append(mv);
+}).catch(() => {});
+
+const GROUP_LOOK = { Creators:"#c1121f", Athletes:"#1f6f4a", Musicians:"#b8860b", Actors:"#7d0a14", Founders:"#14506e", "Fan picks":"#5b3a8c" };
+const TITLES = ["", "What are you into?", "Who do you wish for?", "What's it for?", "When works for you?", "Santa's on it"];
+const MAX_PICKS = 3;
+let step = 1, people = [], whens = [], groups = new Set(), shown = [], picks = [], fresh = [], purpose = null;
+
+const initials = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+const hue = (n) => [...n].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+
+function show(n) {
+  step = n;
+  for (let i = 1; i <= 5; i++) $("step-" + i).hidden = i !== n;
+  [...document.querySelectorAll(".orns i")].forEach((o, i) => o.classList.toggle("on", i < n));
+  $("title").textContent = TITLES[n];
+  $("back").hidden = n === 1 || n === 5;
+  const next = $("next");
+  next.hidden = n > 2;
+  next.disabled = n === 1 ? groups.size === 0 : picks.length === 0;
+  next.textContent = n === 2 && picks.length ? "Next (" + picks.length + ")" : "Next";
+  $("bar").hidden = n === 5;
+}
+
+async function loadPeople() {
+  const d = await (await fetch("/api/people")).json();
+  people = d.people; purposes = d.purposes; whens = d.whens;
+  if (d.santaNumber) { const a = $("sms"); a.hidden = false; a.href = "sms:" + d.santaNumber.replace(/[^+\d]/g, "") + "&body=hi"; }
+  if (step === 1 && !$("groups").children.length) renderGroups();
+}
+
+// Step 1: categories as big round ornaments. Tap any number.
+function renderGroups() {
+  const names = [...new Set(people.map((p) => p.group))];
+  $("groups").replaceChildren(...names.map((g) => {
+    const color = GROUP_LOOK[g] || GROUP_LOOK["Fan picks"];
+    const b = el("button", "bubble" + (groups.has(g) ? " on" : ""));
+    b.style.background = color;
+    b.append(document.createTextNode(g));
+    b.onclick = () => { groups.has(g) ? groups.delete(g) : groups.add(g); b.classList.toggle("on"); show(1); };
+    return b;
+  }));
+}
+
+// Step 2: round faces. Picking one drops in more people from the same category.
+function startFaces() {
+  shown = [];
+  for (const g of groups) shown.push(...people.filter((p) => p.group === g).slice(0, groups.size === 1 ? 6 : 3).map((p) => p.id));
+  picks = picks.filter((id) => shown.includes(id));
+  renderFaces();
+}
+function renderFaces() {
+  $("faces").replaceChildren(...shown.map((id) => {
+    const p = people.find((x) => x.id === id);
+    const on = picks.includes(id);
+    const b = el("button", "face" + (on ? " on" : "") + (fresh.includes(id) ? " new" : ""));
+    const av = el("div", "av", initials(p.name));
+    av.style.background = "linear-gradient(135deg, hsl(" + hue(p.name) + " 60% 42%), hsl(" + ((hue(p.name) + 40) % 360) + " 65% 30%))";
+    if (p.picture) {
+      const img = new Image(); img.alt = ""; img.referrerPolicy = "no-referrer";
+      img.onload = () => { av.firstChild.textContent = ""; av.prepend(img); };  // initials stay if the photo fails
+      img.src = p.picture;
+    }
+    b.append(av, el("b", null, p.name));
+    b.append(p.takingCalls ? el("small", "yes", "Taking calls") : p.wishes ? el("small", "hot", p.wishes + (p.wishes === 1 ? " wish" : " wishes")) : el("small", null, p.followers || p.group));
+    b.onclick = () => {
+      if (on) { picks = picks.filter((x) => x !== id); fresh = []; }
+      else if (picks.length < MAX_PICKS) {
+        picks.push(id);
+        const more = people.filter((x) => x.group === p.group && !shown.includes(x.id)).slice(0, 2).map((x) => x.id);
+        shown.splice(shown.indexOf(id) + 1, 0, ...more);
+        fresh = more;
+      } else fresh = [];
+      renderFaces(); show(2);
+    };
+    return b;
+  }));
+}
+
+function renderChoices(boxId, labels, icons, onPick) {
+  $(boxId).replaceChildren(...labels.map((label) => {
+    const b = el("button", "tag wide"); b.append(el("b", null, label), el("span", "ico", "›"));
+    b.onclick = () => onPick(label);
+    return b;
+  }));
+}
+
+// Step 5: send every wish, then show honestly where each one stands.
+async function sendWishes(when) {
+  const results = [];
+  for (const id of picks) results.push(await post("/api/wish", { celebId: id, purpose, when }));
+  const ok = results.filter((r) => !r.error);
+  const names = ok.map((r) => r.name);
+  $("doneBig").textContent = names.length === 1
+    ? "You're fan #" + ok[0].position + " wishing for " + names[0] + "."
+    : "Wishes in for " + names.slice(0, -1).join(", ") + " and " + names.slice(-1) + ".";
+  const anyYes = ok.some((r) => r.takingCalls);
+  const trail = [
+    ["done", "Your wish is on Santa's list"],
+    ["done", "Added to Santa's ask list, counted with every other fan"],
+    [anyYes ? "done" : "now", anyYes ? "Someone you picked already said yes. Pick a slot below" : "Santa sends the invite"],
+    ["", "They say yes, and this page updates"],
+    ["", "Your 3-minute video call"],
+  ];
+  $("trail").replaceChildren(...trail.map(([cls, text]) => el("li", cls, text)));
+  show(5);
+  const stage = $("stage"), mv = stage.querySelector("model-viewer");
+  stage.classList.add("cheer"); if (mv) mv.setAttribute("rotation-per-second", "360deg");
+  setTimeout(() => { stage.classList.remove("cheer"); if (mv) mv.setAttribute("rotation-per-second", "24deg"); }, 1800);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const seal = $("seal"); seal.style.animation = "none"; void seal.offsetWidth; seal.style.animation = "";
+  mineSig = ""; loadPeople(); loadMine();
+}
+
+$("next").onclick = () => {
+  if (step === 1) { startFaces(); show(2); }
+  else if (step === 2) {
+    renderChoices("purposes", purposes, ICONS, (label) => {
+      purpose = label;
+      renderChoices("whens", whens, {}, sendWishes);
+      show(4);
+    });
+    show(3);
+  }
+};
+$("back").onclick = () => show(step - 1);
+$("again").onclick = () => { picks = []; purpose = null; renderGroups(); show(1); };
+
+async function loadMine() {
+  const d = await (await fetch("/api/me?fan=" + FAN)).json();
+  const sig = JSON.stringify(d.wishes);
+  if (sig === mineSig) return;
+  mineSig = sig;
+  $("mine").hidden = !d.wishes.length;
+  $("wishes").replaceChildren(...d.wishes.map((w) => {
+    const card = el("div", "wish" + (w.takingCalls ? " yes" : ""));
+    const top = el("div", "top");
+    top.append(el("b", null, w.name), el("span", "pill " + (w.takingCalls ? "yes" : "wait"), w.takingCalls ? "Said yes" : "Not joined yet"));
+    card.append(top, el("small", null, w.purpose + " · " + w.wishes + (w.wishes === 1 ? " fan wishing" : " fans wishing")));
+    if (w.elves && w.elves.length) {
+      const ul = el("ul", "elves");
+      for (const e of w.elves) { const li = el("li"); li.append(el("b", null, e.agent + ": "), document.createTextNode(e.text)); ul.append(li); }
+      card.append(ul);
+    }
+    if (w.booked) card.append(el("div", "booked", "Booked: " + w.booked + ". Your call link shows here 5 minutes before."));
+    else if (w.takingCalls && w.slots.length) {
+      const slots = el("div", "slots");
+      for (const s of w.slots) { const b = el("button", null, s); b.onclick = async () => { await post("/api/book", { celebId: w.id, slot: s }); loadMine(); }; slots.append(b); }
+      card.append(el("small", null, "Pick a 3-minute slot:"), slots);
+    }
+    return card;
+  }));
+}
+
+loadPeople().then(() => show(1)); loadMine();
+setInterval(() => { loadMine(); loadPeople(); }, 3000);
+
+// Snowfall. Skipped for people who ask for less motion.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const c = $("snow"), x = c.getContext("2d");
+  let W, H, flakes = [];
+  const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; };
+  size(); addEventListener("resize", size);
+  for (let i = 0; i < 70; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2 + 1, v: Math.random() * 0.6 + 0.3, d: Math.random() * 6.28 });
+  (function tick() {
+    x.clearRect(0, 0, W, H); x.fillStyle = "rgba(255,255,255,.8)";
+    for (const f of flakes) {
+      f.y += f.v; f.d += 0.01; f.x += Math.sin(f.d) * 0.3;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.28); x.fill();
+    }
+    requestAnimationFrame(tick);
+  })();
+}
+</script>
+</body>
+</html>

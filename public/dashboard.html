@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crush Claus dashboard</title>
+<style>
+  :root {
+    --red:#b3122b; --red-soft:#fbe9ec; --green:#0f6b45; --green-soft:#e4f3ec;
+    --ink:#14161a; --mute:#6a7180; --line:#e3e5ea; --bg:#f5f5f2; --card:#fff;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, "SF Pro Text", system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:16px; padding:16px 24px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  header h1 { font-size:20px; margin:0; letter-spacing:-0.01em; }
+  header .num { font-variant-numeric:tabular-nums; font-weight:600; }
+  .grow { flex:1; }
+  .chip { font-size:13px; padding:4px 12px; border-radius:16px; border:1px solid var(--line); color:var(--mute); white-space:nowrap; }
+  .chip.on { background:var(--green-soft); border-color:transparent; color:var(--green); }
+  a.chip { text-decoration:none; color:var(--ink); }
+  a.chip:hover { border-color:var(--red); color:var(--red); }
+  main { padding:24px; max-width:1360px; margin:0 auto; display:grid; gap:16px; }
+  .stats { display:grid; grid-template-columns:repeat(5, 1fr); gap:16px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .stat b { display:block; font-size:32px; line-height:1.1; font-variant-numeric:tabular-nums; letter-spacing:-0.02em; }
+  .stat span { color:var(--mute); font-size:13px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+  @media (max-width:1100px){ .cols{ grid-template-columns:1fr; } .stats{ grid-template-columns:repeat(2,1fr); } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+  .card > h2 { font-size:15px; margin:0; padding:16px 16px 4px; }
+  .card > p { margin:0; padding:0 16px 12px; color:var(--mute); font-size:13px; }
+  .empty { padding:24px 16px; color:var(--mute); font-size:13px; text-align:center; border-top:1px solid var(--line); }
+  .person { padding:12px 16px; border-top:1px solid var(--line); }
+  .person .top { display:flex; align-items:baseline; gap:8px; }
+  .person .name { font-weight:600; flex:1; }
+  .person .n { font-variant-numeric:tabular-nums; color:var(--mute); font-size:13px; }
+  .bar { height:8px; border-radius:4px; background:#eef0f3; margin:8px 0; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--red); border-radius:4px; }
+  .person.joined .bar i { background:var(--green); }
+  .tags { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .tag { font-size:12px; padding:2px 8px; border-radius:8px; background:#f0f1f4; color:var(--mute); }
+  .tag.joined { background:var(--green-soft); color:var(--green); }
+  .tag.wait { background:var(--red-soft); color:var(--red); }
+  button { font:inherit; cursor:pointer; }
+  .btn { font-size:13px; border:1px solid var(--line); background:#fff; border-radius:8px; padding:4px 12px; margin-left:auto; }
+  .btn:hover { border-color:var(--green); color:var(--green); }
+  .convo { display:flex; gap:12px; padding:12px 16px; border-top:1px solid var(--line); width:100%; background:none; border-left:0; border-right:0; border-bottom:0; text-align:left; align-items:center; }
+  .convo:hover, .convo.sel { background:#fafaf8; }
+  .convo.sel { box-shadow:inset 4px 0 0 var(--red); }
+  .convo .who { font-weight:600; font-variant-numeric:tabular-nums; }
+  .convo .prev { color:var(--mute); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .convo .meta { margin-left:auto; text-align:right; color:var(--mute); font-size:12px; white-space:nowrap; }
+  .convo .mid { min-width:0; flex:1; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#c9ccd3; flex:none; }
+  .dot.real { background:#0b84fe; }
+  #thread { display:flex; flex-direction:column; gap:8px; padding:16px; max-height:420px; overflow-y:auto; border-top:1px solid var(--line); background:#fafaf8; }
+  .m { max-width:84%; padding:8px 12px; border-radius:16px; white-space:pre-wrap; font-size:14px; }
+  .m.santa { background:#e9e9eb; align-self:flex-start; border-bottom-left-radius:4px; }
+  .m.fan { background:#0b84fe; color:#fff; align-self:flex-end; border-bottom-right-radius:4px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { padding:8px 16px; border-top:1px solid var(--line); text-align:left; }
+  th { color:var(--mute); font-weight:500; font-size:12px; }
+  .lock { max-width:420px; margin:96px auto; text-align:center; color:var(--mute); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎅 Crush Claus</h1>
+  <span class="num" id="num"></span>
+  <span class="grow"></span>
+  <span class="chip" id="c-linq">Linq</span>
+  <span class="chip" id="c-model">Model</span>
+  <a class="chip" href="/">Fan app</a>
+  <a class="chip" id="sim" href="/test-phone">Test phone</a>
+</header>
+
+<main id="main">
+  <section class="stats">
+    <div class="stat"><b id="s-fans">0</b><span>Fans texting Santa</span></div>
+    <div class="stat"><b id="s-wishes">0</b><span>Wishes made</span></div>
+    <div class="stat"><b id="s-wished">0</b><span>People wished for</span></div>
+    <div class="stat"><b id="s-calls">0</b><span>Taking calls</span></div>
+    <div class="stat"><b id="s-book">0</b><span>Calls booked</span></div>
+  </section>
+
+  <section class="cols">
+    <div class="card">
+      <h2>Santa's ask list</h2>
+      <p>Who fans wish for, most wanted first. "Not joined" means they have not agreed to anything.</p>
+      <div id="people"></div>
+    </div>
+
+    <div class="card">
+      <h2>Live conversations</h2>
+      <p>Blue dot = real phone over Linq. Grey = test phone.</p>
+      <div id="convos"></div>
+      <div id="thread" hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>Santa's workshop <span class="chip" id="c-asi" style="float:right">ASI:One</span></h2>
+      <p>Agents on ASI:One: Santa directs the Scout, Invite and Verifier elves. Drafts are never sent from here.</p>
+      <div id="activity"></div>
+      <div id="drafts"></div>
+    </div>
+
+    <div class="card">
+      <h2>Booked calls</h2>
+      <p>3-minute slots fans picked after someone said yes.</p>
+      <div id="bookings"></div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const KEY = new URLSearchParams(location.search).get("key") || localStorage.adminKey || "";
+if (KEY) localStorage.adminKey = KEY;
+const H = { "Content-Type": "application/json", "x-admin-key": KEY };
+let selected = null, lastThreadLen = -1, lastSig = "";
+
+const ago = (t) => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 60 ? "now" : s < 3600 ? Math.floor(s / 60) + "m" : Math.floor(s / 3600) + "h"; };
+
+async function refresh() {
+  const r = await fetch("/admin/overview", { headers: H }).catch(() => null);
+  if (!r || r.status === 403) {
+    $("main").replaceChildren(el("div", "lock", "Locked. Open this page as /dashboard?key=YOUR_ADMIN_KEY (the key is in the project's .env file)."));
+    return;
+  }
+  const d = await r.json();
+  $("num").textContent = d.santaNumber ? "Text " + d.santaNumber : "";
+  $("c-linq").textContent = "Linq " + (d.linq ? "live" : "off"); $("c-linq").classList.toggle("on", d.linq);
+  $("c-model").textContent = "Model " + (d.model ? "on" : "off, rules only"); $("c-model").classList.toggle("on", d.model);
+  $("s-fans").textContent = d.stats.fans; $("s-wishes").textContent = d.stats.wishes; $("s-wished").textContent = d.stats.wishedFor;
+  $("s-calls").textContent = d.stats.takingCalls; $("s-book").textContent = d.stats.bookings;
+
+  // Only rebuild the lists when something changed, so buttons stay put under the cursor.
+  const sig = JSON.stringify([d.people, d.convos.map((c) => [c.phone, c.count]), d.bookings, selected, d.activity.length, d.drafts, d.asi]);
+  const changed = sig !== lastSig; lastSig = sig;
+  if (changed) renderLists(d);
+  await renderThread();
+}
+
+function renderLists(d) {
+  const max = Math.max(1, ...d.people.map((p) => p.wishes));
+  const shown = d.people.filter((p) => p.wishes > 0 || p.status === "taking_calls");
+  $("people").replaceChildren(...(shown.length ? shown.map((p) => {
+    const joined = p.status === "taking_calls";
+    const row = el("div", "person" + (joined ? " joined" : ""));
+    const top = el("div", "top");
+    top.append(el("span", "name", p.name), el("span", "n", p.wishes + (p.wishes === 1 ? " wish" : " wishes")));
+    const bar = el("div", "bar"); const fill = el("i"); fill.style.width = (p.wishes / max * 100) + "%"; bar.append(fill);
+    const tags = el("div", "tags");
+    tags.append(el("span", "tag " + (joined ? "joined" : "wait"), joined ? "Taking calls" : "Not joined"));
+    for (const [k, v] of Object.entries(p.purposes)) tags.append(el("span", "tag", k + " · " + v));
+    if (!joined) {
+      const b = el("button", "btn", "They said yes");
+      b.onclick = async () => {
+        if (!confirm("Mark " + p.name + " as taking calls?\n\nOnly do this if this person really agreed. Every fan who wished for them gets a text right away.")) return;
+        const raw = prompt("Up to 3 call slots, separated by commas:", "Today 5:00 PM, Sun 11:00 AM, Mon 6:30 PM");
+        if (!raw) return;
+        await fetch("/admin/join", { method: "POST", headers: H, body: JSON.stringify({ celebId: p.id, slots: raw.split(",").map((s) => s.trim()).filter(Boolean) }) });
+        refresh();
+      };
+      tags.append(b);
+    }
+    row.append(top, bar, tags);
+    return row;
+  }) : [el("div", "empty", "No wishes yet. Text Santa to make the first one.")]));
+
+  $("convos").replaceChildren(...(d.convos.length ? d.convos.map((c) => {
+    const b = el("button", "convo" + (c.phone === selected ? " sel" : ""));
+    const mid = el("div", "mid");
+    mid.append(el("div", "who", c.label), el("div", "prev", (c.last.from === "santa" ? "Santa: " : "") + c.last.text.split("\n")[0]));
+    const meta = el("div", "meta"); meta.append(el("div", null, ago(c.last.at)), el("div", null, c.count + " msgs"));
+    b.append(el("span", "dot" + (c.real ? " real" : "")), mid, meta);
+    b.onclick = () => { selected = c.phone === selected ? null : c.phone; lastThreadLen = -1; refresh(); };
+    return b;
+  }) : [el("div", "empty", "No conversations yet.")]));
+
+  $("c-asi").textContent = "ASI:One " + (d.asi ? "live" : "off, no key"); $("c-asi").classList.toggle("on", d.asi);
+  $("activity").replaceChildren(...(d.activity.length ? d.activity.map((a) => {
+    const row = el("div", "person"); const top = el("div", "top");
+    top.append(el("span", "name", a.agent), el("span", "n", a.name + " · " + ago(a.at)));
+    row.append(top, el("div", "n", a.text)); return row;
+  }) : [el("div", "empty", d.asi ? "No workshop runs yet. They start on a person's 1st, 5th and 10th wish." : "Add ASI_ONE_API_KEY to .env to switch the elves on.")]));
+  $("drafts").replaceChildren(...d.drafts.map((x) => {
+    const row = el("div", "person"); const top = el("div", "top");
+    top.append(el("span", "name", "Invite draft: " + x.name), el("span", "tag wait", "Needs your sign-off"));
+    const body = el("div", "n", x.subject + "\n\n" + x.message); body.style.whiteSpace = "pre-wrap"; body.style.margin = "8px 0";
+    row.append(top, body, el("div", "n", "Official channel: " + (x.contactPage || "not found") + (x.confident ? "" : " (not confirmed)") + " · Proof code: " + (x.verifyCode || "none")));
+    return row;
+  }));
+  if (d.bookings.length) {
+    const t = el("table"); const head = el("tr");
+    for (const h of ["Fan", "With", "Slot"]) head.append(el("th", null, h));
+    t.append(head);
+    for (const b of d.bookings) { const tr = el("tr"); tr.append(el("td", null, b.fan), el("td", null, b.name), el("td", null, b.slot)); t.append(tr); }
+    $("bookings").replaceChildren(t);
+  } else $("bookings").replaceChildren(el("div", "empty", "No calls booked yet."));
+}
+
+async function renderThread() {
+  const box = $("thread");
+  box.hidden = !selected;
+  if (selected) {
+    const msgs = await (await fetch("/admin/thread?phone=" + encodeURIComponent(selected), { headers: H })).json();
+    if (msgs.length !== lastThreadLen) {
+      lastThreadLen = msgs.length;
+      box.replaceChildren(...msgs.map((m) => el("div", "m " + m.from, m.text)));
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

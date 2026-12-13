@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crush Claus: how it's built</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --night:#0d1b2a; --red:#c1121f; --red-deep:#7d0a14; --gold:#f2c14e; --pine:#1f6f4a; --pine-soft:#e3f2ea; --cream:#fdf6e9; --paper:#fffaf0; --ink:#2a1a12; --mute:#7a6a5c; --line:#eadcc4;
+          --display:"Fraunces", Georgia, serif; --body:"Inter", -apple-system, system-ui, sans-serif; }
+  * { box-sizing:border-box; }
+  html { background:var(--night); }
+  body { margin:0; font:16px/1.5 var(--body); color:var(--ink); background:radial-gradient(120% 50% at 50% 0%, #1d3a5c 0%, var(--night) 60%) fixed; min-height:100vh; }
+  .wrap { max-width:1040px; margin:0 auto; padding:24px 16px 64px; }
+  .brand { display:flex; align-items:center; gap:12px; color:var(--cream); font-family:var(--display); font-weight:800; font-size:20px; }
+  .brand span { flex:1; }
+  .brand a { font:600 13px var(--body); color:var(--night); background:var(--gold); text-decoration:none; padding:8px 16px; border-radius:16px; }
+  h1 { font-family:var(--display); font-weight:800; font-size:48px; line-height:1.04; letter-spacing:-0.02em; color:var(--cream); margin:32px 0 8px; max-width:720px; }
+  h1 em { font-style:normal; color:var(--gold); }
+  .sub { color:#c9d6e4; max-width:640px; margin:0 0 32px; font-size:18px; }
+
+  .flow { display:grid; grid-template-columns:1fr auto 1.2fr auto 1.6fr; gap:12px; align-items:stretch; margin-bottom:32px; }
+  .box { background:var(--paper); border-radius:16px; padding:16px; box-shadow:0 16px 32px rgba(0,0,0,.3), inset 0 0 0 1px var(--line); }
+  .box h3 { font-family:var(--display); font-weight:800; font-size:18px; margin:0 0 8px; }
+  .box ul { margin:0; padding:0; list-style:none; font-size:14px; color:var(--mute); }
+  .box li { padding:4px 0; }
+  .box li b { color:var(--ink); font-weight:600; }
+  .by { display:inline-block; font-size:11px; font-weight:600; letter-spacing:.02em; padding:2px 8px; border-radius:8px; background:var(--pine-soft); color:var(--pine); margin-left:4px; white-space:nowrap; }
+  .arrow { align-self:center; color:var(--gold); font-size:24px; }
+  .host { grid-column:1 / -1; text-align:center; color:var(--cream); font-size:14px; padding:12px; border:1px dashed rgba(242,193,78,.5); border-radius:16px; }
+  .host b { color:var(--gold); }
+  @media (max-width:860px) { .flow { grid-template-columns:1fr; } .arrow { transform:rotate(90deg); justify-self:center; } h1 { font-size:36px; } }
+
+  .cards { display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
+  @media (max-width:760px) { .cards { grid-template-columns:1fr; } }
+  .card { background:var(--paper); border-radius:24px; overflow:hidden; box-shadow:0 16px 32px rgba(0,0,0,.3), inset 0 0 0 1px var(--line); display:flex; flex-direction:column; }
+  .card header { padding:16px 24px; background:linear-gradient(180deg, var(--red), var(--red-deep)); color:var(--cream); border-bottom:4px solid var(--gold); display:flex; align-items:center; gap:12px; }
+  .card header h2 { font-family:var(--display); font-weight:800; font-size:24px; margin:0; flex:1; }
+  .live { font-size:12px; font-weight:600; padding:4px 12px; border-radius:16px; background:rgba(255,255,255,.18); display:flex; align-items:center; gap:8px; white-space:nowrap; }
+  .live i { width:8px; height:8px; border-radius:50%; background:#9aa; }
+  .live.on i { background:#6ee7a0; box-shadow:0 0 8px #6ee7a0; }
+  .card .body { padding:16px 24px 24px; }
+  .role { font-family:var(--display); font-weight:600; font-size:18px; margin:0 0 8px; }
+  .card p { margin:0 0 12px; color:var(--mute); font-size:15px; }
+  .card ul { margin:0; padding-left:20px; color:var(--ink); font-size:14px; }
+  .card li { padding:2px 0; }
+  code { font:13px ui-monospace, Menlo, monospace; background:#f3ead8; padding:2px 6px; border-radius:6px; }
+  h4 { font-family:var(--display); font-weight:800; font-size:20px; color:var(--cream); margin:40px 0 12px; }
+  .also { display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
+  @media (max-width:760px) { .also { grid-template-columns:1fr; } }
+  .also .box p { margin:0; font-size:14px; color:var(--mute); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span>Crush Claus</span><a href="/">Open the app</a></div>
+  <h1>One wish list. <em>Four sponsors</em> doing real work.</h1>
+  <p class="sub">A fan taps who they wish to meet. Santa and his elves find that person's official channel, draft the invite, and book a 3-minute call if they say yes.</p>
+
+  <div class="flow">
+    <div class="box">
+      <h3>Fan</h3>
+      <ul>
+        <li><b>Web app</b>: tap, never type</li>
+        <li><b>Text Santa</b> <span class="by">Linq</span></li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="box">
+      <h3>Wish list</h3>
+      <ul>
+        <li>One shared list for web and text</li>
+        <li>Counts fans per person</li>
+        <li>Wakes the workshop at 1, 5, 10, 25 wishes</li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="box">
+      <h3>Santa's workshop</h3>
+      <ul>
+        <li><b>Santa</b> directs the elves <span class="by">ASI:One</span></li>
+        <li><b>Scout elf</b> finds the official channel <span class="by">ASI:One web search</span></li>
+        <li><b>Invite elf</b> writes the invite <span class="by">ASI:One</span></li>
+        <li><b>Curator elf</b> keeps real people only <span class="by">Nebius</span></li>
+        <li><b>Verifier elf</b> issues the proof code</li>
+      </ul>
+    </div>
+    <div class="host">Everything above runs in one <b>Luxor</b> sandbox with a public address.</div>
+  </div>
+
+  <div class="cards">
+    <section class="card">
+      <header><h2>Linq</h2><span class="live" id="s-linq"><i></i>checking</span></header>
+      <div class="body">
+        <p class="role">Santa's phone number</p>
+        <p>Fans text Santa over iMessage or SMS and get numbered options back. When someone says yes, every fan who wished gets a text with call slots.</p>
+        <ul>
+          <li>Outbound: <code>POST /v3/messages</code></li>
+          <li>Inbound: <code>message.received</code> webhook, secret in the address, duplicate deliveries ignored</li>
+          <li>Same wish list as the web app</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <header><h2>Fetch.ai · ASI:One</h2><span class="live" id="s-asi"><i></i>checking</span></header>
+      <div class="body">
+        <p class="role">Santa and his elves</p>
+        <p>Santa is an ASI:One model using tool calling. He decides which elf to call next; each elf is its own ASI:One agent with its own job.</p>
+        <ul>
+          <li>Scout elf: live web search + structured output</li>
+          <li>Invite elf: writes the draft from real wish counts</li>
+          <li>Measured: scout → invite → verify → finish in about 6 seconds</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <header><h2>Nebius</h2><span class="live" id="s-nebius"><i></i>checking</span></header>
+      <div class="body">
+        <p class="role">The Curator elf</p>
+        <p>An open model on Nebius Token Factory reads each batch of scouted accounts and keeps only real individuals who fit the category. Leagues, media brands and teams are dropped.</p>
+        <ul>
+          <li>Model: <code>Qwen3-30B-A3B-Instruct</code></li>
+          <li>Also turns chatty texts ("the second one") into the right option</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <header><h2>Luxor</h2><span class="live" id="s-luxor"><i></i>checking</span></header>
+      <div class="body">
+        <p class="role">Where it all runs</p>
+        <p>The whole product, web app, text webhook and agents, runs inside a Luxor sandbox: a small Linux VM with a public HTTPS preview address.</p>
+        <ul>
+          <li>1 vCPU, 1 GiB memory, billed per second</li>
+          <li>Deployed with the <code>luxor</code> CLI in one script</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <h4>Also built with</h4>
+  <div class="also">
+    <div class="box"><h3>Oriane</h3><p>Real creator data: verified accounts, follower counts and profile photos for the faces fans tap. <span id="s-people"></span></p></div>
+    <div class="box"><h3>Meshy</h3><p>The 3D Santa on the home screen, generated from a text prompt.</p></div>
+  </div>
+</div>
+<script>
+fetch("/api/stack").then((r) => r.json()).then((d) => {
+  for (const k of ["linq", "asi", "nebius", "luxor"]) {
+    const el = document.getElementById("s-" + k);
+    el.classList.toggle("on", !!d[k]);
+    el.lastChild.textContent = d[k] ? "Live" : "Off";
+  }
+  if (d.people) document.getElementById("s-people").textContent = d.scouted + " of " + d.people + " people on the list came from Oriane.";
+}).catch(() => {});
+</script>
+</body>
+</html>

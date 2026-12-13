@@ -1,0 +1,14 @@
+{
+  "name": "santas-list",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Text Santa who you wish to meet. He asks them. If they say yes, you get a 3-minute call.",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

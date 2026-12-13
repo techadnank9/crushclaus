@@ -1,0 +1,9 @@
+node_modules
+data/
+.env
+fetch-agent/.venv
+fetch-agent/.env
+__pycache__
+demo/crush-claus-demo.mp4
+*.pyc
+.DS_Store
