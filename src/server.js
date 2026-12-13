@@ -17,6 +17,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const store = createStore(process.env.DATA_FILE || join(root, "data", "state.json"));
 const mapChat = makeMapChat();
 const workshop = createWorkshop(store);
+workshop.backfill();
 // Kick the workshop off in the background; a wish never waits on the elves.
 const startWorkshop = (celebId) => {
   if (asiEnabled()) workshop.run(celebId).catch((e) => console.error("workshop:", e.message));
@@ -334,7 +335,7 @@ const server = createServer(async (req, res) => {
           activity: (d.activity ?? []).slice(-25).reverse().map((a) => ({ ...a, name: store.celeb(a.celebId)?.name ?? a.celebId })),
           drafts: d.celebs.filter((c) => c.invite).map((c) => ({
             id: c.id, name: c.name, subject: c.invite.subject, message: c.invite.message, status: c.invite.status,
-            contactPage: c.profile?.contactPage ?? c.profile?.officialSite ?? null, confident: c.profile?.confident ?? false,
+            contactPage: c.profile?.contactPage ?? c.profile?.officialSite ?? c.profile?.accountUrl ?? null, confident: c.profile?.confident ?? false,
             verifyCode: c.verifyCode ?? null,
           })),
           stats: {

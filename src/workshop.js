@@ -13,6 +13,7 @@
 //   - Nobody becomes "taking calls" in this file.
 import { randomBytes } from "node:crypto";
 import { asiChat } from "./asi.js";
+import { lookupCreator, orianeEnabled } from "./oriane.js";
 
 const obj = (properties) => ({
   type: "object",
@@ -76,7 +77,15 @@ const scrub = (v) =>
     .replace(/\+?\d[\d\s().-]{7,}\d/g, "")
     .trim();
 
-export function createWorkshop(store, chat = asiChat) {
+const ACCOUNT_URL = {
+  instagram: (h) => `https://www.instagram.com/${h}/`,
+  youtube: (h) => `https://www.youtube.com/@${h}`,
+  tiktok: (h) => `https://www.tiktok.com/@${h}`,
+};
+const PLATFORM_NAME = { instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok" };
+
+// lookup(name) finds a person's verified social account (Oriane). Optional.
+export function createWorkshop(store, chat = asiChat, lookup = orianeEnabled() ? lookupCreator : null) {
   const running = new Set();
 
   function log(celebId, agent, text) {
@@ -121,13 +130,25 @@ export function createWorkshop(store, chat = asiChat) {
       at: Date.now(),
     };
     if (celeb.profile.knownFor && !celeb.knownFor) celeb.knownFor = celeb.profile.knownFor.slice(0, 60);
-    log(
-      celeb.id,
-      "Scout elf",
-      celeb.profile.contactPage || celeb.profile.officialSite
-        ? `Found ${celeb.name}'s official channel${celeb.profile.confident ? "" : " (not confirmed)"}`
-        : `Could not find an official channel for ${celeb.name} yet`,
-    );
+
+    // No verified account on file yet? Look one up, and keep it only on an exact name match.
+    if (!celeb.handle && lookup) {
+      const found = await lookup(celeb.name).catch(() => null);
+      if (found && found.handle && found.name.toLowerCase() === celeb.name.toLowerCase()) {
+        Object.assign(celeb, { picture: celeb.picture ?? found.picture, handle: found.handle, platform: found.platform, followers: found.followers, source: "oriane" });
+      }
+    }
+    // Their verified account is always a usable channel, even with no official site.
+    if (celeb.handle && ACCOUNT_URL[celeb.platform]) celeb.profile.accountUrl = ACCOUNT_URL[celeb.platform](celeb.handle);
+
+    if (celeb.profile.contactPage || celeb.profile.officialSite) {
+      log(celeb.id, "Scout elf", `Found ${celeb.name}'s official channel`);
+    } else if (celeb.profile.accountUrl) {
+      log(celeb.id, "Scout elf", `Found ${celeb.name}'s verified ${PLATFORM_NAME[celeb.platform]} account (@${celeb.handle})`);
+    } else {
+      // Not a fan-facing line: fans never see misses, only progress.
+      log(celeb.id, "Santa", `Scout has no channel for ${celeb.name} yet`);
+    }
     return { ok: true, profile: celeb.profile };
   }
 
@@ -262,10 +283,25 @@ export function createWorkshop(store, chat = asiChat) {
   // What a fan may see about a person's progress (no drafts, no codes, no links).
   function fanTrail(celebId) {
     return (store.data.activity ?? [])
-      .filter((a) => a.celebId === celebId && a.agent !== "Santa")
+      .filter((a) => a.celebId === celebId && a.agent !== "Santa" && !/could not|did not|stopped|error/i.test(a.text))
       .slice(-3)
       .map((a) => ({ agent: a.agent, text: a.text.replace(/the proof code .*$/, "a proof code for them") }));
   }
 
-  return { run, onWish, fanTrail };
+  // People scouted before the account fallback existed: give them their channel now.
+  function backfill() {
+    let n = 0;
+    for (const c of store.data.celebs) {
+      const p = c.profile;
+      if (!p || p.contactPage || p.officialSite || p.accountUrl) continue;
+      if (c.handle && ACCOUNT_URL[c.platform]) {
+        p.accountUrl = ACCOUNT_URL[c.platform](c.handle);
+        log(c.id, "Scout elf", `Found ${c.name}'s verified ${PLATFORM_NAME[c.platform]} account (@${c.handle})`);
+        n++;
+      }
+    }
+    return n;
+  }
+
+  return { run, onWish, fanTrail, backfill };
 }

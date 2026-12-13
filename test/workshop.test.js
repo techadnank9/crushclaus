@@ -43,7 +43,7 @@ function storeWithWishes(n = 3) {
 test("Santa delegates to scout, invite and verifier, then finishes", async () => {
   const store = storeWithWishes();
   const { chat } = fakeAsi(["scout_profile", "draft_invite", "make_verify_code", "finish"]);
-  const r = await createWorkshop(store, chat).run("mrbeast");
+  const r = await createWorkshop(store, chat, null).run("mrbeast");
   assert.deepEqual(r.done, ["scout_profile", "draft_invite", "make_verify_code"]);
   const c = store.celeb("mrbeast");
   assert.equal(c.profile.contactPage, "https://example.com/contact");
@@ -56,7 +56,7 @@ test("Santa delegates to scout, invite and verifier, then finishes", async () =>
 test("invite before scout is refused, and Santa's safety net still completes the list", async () => {
   const store = storeWithWishes();
   const { chat } = fakeAsi(["draft_invite"]); // model skips the scout, then stops
-  const r = await createWorkshop(store, chat).run("mrbeast");
+  const r = await createWorkshop(store, chat, null).run("mrbeast");
   const c = store.celeb("mrbeast");
   assert.ok(c.profile && c.invite && c.verifyCode);
   assert.deepEqual(r.done, ["scout_profile", "draft_invite", "make_verify_code"]);
@@ -74,7 +74,7 @@ test("personal contact details and non-https links are dropped", async () => {
       confident: false,
     },
   });
-  await createWorkshop(store, chat).run("mrbeast");
+  await createWorkshop(store, chat, null).run("mrbeast");
   const p = store.celeb("mrbeast").profile;
   assert.equal(p.officialSite, null);
   assert.equal(p.contactPage, null);
@@ -86,7 +86,7 @@ test("an API failure is logged and leaves no half-made invite", async () => {
   const chat = async () => {
     throw new Error("ASI:One 401: bad key");
   };
-  const r = await createWorkshop(store, chat).run("mrbeast");
+  const r = await createWorkshop(store, chat, null).run("mrbeast");
   assert.match(r.error, /401/);
   assert.equal(store.celeb("mrbeast").invite, undefined);
   assert.ok(store.data.activity.some((a) => /Workshop stopped/.test(a.text)));
@@ -102,11 +102,38 @@ test("workshop runs at demand levels, not on every wish", () => {
 test("fans see elf progress but never the proof code or the draft", async () => {
   const store = storeWithWishes();
   const { chat } = fakeAsi(["scout_profile", "draft_invite", "make_verify_code", "finish"]);
-  const w = createWorkshop(store, chat);
+  const w = createWorkshop(store, chat, null);
   await w.run("mrbeast");
   const trail = w.fanTrail("mrbeast");
   assert.equal(trail.length, 3);
   const text = JSON.stringify(trail);
   assert.doesNotMatch(text, /SANTA-[0-9A-F]{6}/);
   assert.doesNotMatch(text, /Three fans wished/);
+});
+
+test("with no official site, the scout uses the person's verified account and fans see no miss", async () => {
+  const store = storeWithWishes();
+  const { chat } = fakeAsi(["scout_profile", "draft_invite", "make_verify_code", "finish"], {
+    profile: { known_for: "Actor", official_site: null, business_contact_page: null, main_platform: "Instagram", handle: null, confident: false },
+  });
+  const lookup = async () => ({ name: "MrBeast", handle: "mrbeast", platform: "youtube", followers: 400000000, picture: null });
+  const w = createWorkshop(store, chat, lookup);
+  await w.run("mrbeast");
+  const c = store.celeb("mrbeast");
+  assert.equal(c.profile.accountUrl, "https://www.youtube.com/@mrbeast");
+  const text = JSON.stringify(w.fanTrail("mrbeast"));
+  assert.match(text, /verified YouTube account \(@mrbeast\)/);
+  assert.doesNotMatch(text, /Could not|no channel/i);
+});
+
+test("a lookup that returns a different person is ignored, and the miss stays hidden from fans", async () => {
+  const store = storeWithWishes();
+  const { chat } = fakeAsi(["scout_profile", "finish"], {
+    profile: { known_for: "Actor", official_site: null, business_contact_page: null, main_platform: "Instagram", handle: null, confident: false },
+  });
+  const lookup = async () => ({ name: "Mr Beast Fan Page", handle: "notreal", platform: "instagram", followers: 10, picture: null });
+  const w = createWorkshop(store, chat, lookup);
+  await w.run("mrbeast");
+  assert.equal(store.celeb("mrbeast").handle, undefined);
+  assert.doesNotMatch(JSON.stringify(w.fanTrail("mrbeast")), /Scout elf|Could not|no channel/i);
 });
