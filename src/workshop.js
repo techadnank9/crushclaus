@@ -77,6 +77,7 @@ const scrub = (v) =>
     .replace(/\+?\d[\d\s().-]{7,}\d/g, "")
     .trim();
 
+const ELF_ORDER = ["Scout elf", "Invite elf", "Verifier elf"];
 const ACCOUNT_URL = {
   instagram: (h) => `https://www.instagram.com/${h}/`,
   youtube: (h) => `https://www.youtube.com/@${h}`,
@@ -286,6 +287,7 @@ export function createWorkshop(store, chat = asiChat, lookup = orianeEnabled() ?
       .filter((a) => a.celebId === celebId && a.agent !== "Santa" && !/could not|did not|stopped|error/i.test(a.text))
       .filter((a, i, all) => all.findLastIndex((x) => x.agent === a.agent) === i)
       .slice(-3)
+      .sort((a, b) => ELF_ORDER.indexOf(a.agent) - ELF_ORDER.indexOf(b.agent))
       .map((a) => ({ agent: a.agent, text: a.text.replace(/the proof code .*$/, "a proof code for them").replace(" (not confirmed)", "") }));
   }
 
