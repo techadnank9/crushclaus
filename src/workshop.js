@@ -284,8 +284,9 @@ export function createWorkshop(store, chat = asiChat, lookup = orianeEnabled() ?
   function fanTrail(celebId) {
     return (store.data.activity ?? [])
       .filter((a) => a.celebId === celebId && a.agent !== "Santa" && !/could not|did not|stopped|error/i.test(a.text))
+      .filter((a, i, all) => all.findLastIndex((x) => x.agent === a.agent) === i)
       .slice(-3)
-      .map((a) => ({ agent: a.agent, text: a.text.replace(/the proof code .*$/, "a proof code for them") }));
+      .map((a) => ({ agent: a.agent, text: a.text.replace(/the proof code .*$/, "a proof code for them").replace(" (not confirmed)", "") }));
   }
 
   // People scouted before the account fallback existed: give them their channel now.
